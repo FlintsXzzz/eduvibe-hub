@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Sparkles, TrendingUp } from "lucide-react";
 import type { CompetencyData } from "./SmartGradebook";
+import { CardHeader } from "@/components/common/Card";
 
 const tips: Record<string, string> = {
   Literacy:
@@ -32,15 +33,13 @@ const AIInsightCard = ({ data }: AIInsightCardProps) => {
       {/* Subtle glow backdrop */}
       <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
-      <div className="flex items-center gap-3 mb-3 relative z-10">
-        <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-          <Sparkles size={20} className="text-primary" />
-        </div>
-        <div>
-          <h2 className="font-display font-semibold text-lg">AI Insight</h2>
-          <p className="text-xs text-muted-foreground">Teacher's Tip</p>
-        </div>
-      </div>
+      <CardHeader
+        className="mb-3 relative z-10"
+        icon={Sparkles}
+        color="bg-primary/20 text-primary"
+        title="AI Insight"
+        subtitle="Teacher's Tip"
+      />
 
       <div className="relative z-10 space-y-2">
         <div className="flex items-center gap-2">

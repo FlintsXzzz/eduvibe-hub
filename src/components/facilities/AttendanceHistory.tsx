@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ClipboardList, CheckCircle2, XCircle } from "lucide-react";
+import { CardHeader, MotionCard } from "@/components/common/Card";
 
 interface AttendanceRecord {
   date: string;
@@ -16,21 +17,13 @@ const records: AttendanceRecord[] = [
 ];
 
 const AttendanceHistory = () => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.1 }}
-    className="glass-card p-5 space-y-4"
-  >
-    <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-xl bg-cyan/20 flex items-center justify-center">
-        <ClipboardList size={20} className="text-cyan" />
-      </div>
-      <div>
-        <h2 className="font-display font-semibold text-lg">Attendance History</h2>
-        <p className="text-xs text-muted-foreground">This week's records</p>
-      </div>
-    </div>
+  <MotionCard delay={0.1}>
+    <CardHeader
+      icon={ClipboardList}
+      color="bg-cyan/20 text-cyan"
+      title="Attendance History"
+      subtitle="This week's records"
+    />
 
     <div className="space-y-2">
       {records.map((r, i) => (
@@ -55,7 +48,7 @@ const AttendanceHistory = () => (
         </motion.div>
       ))}
     </div>
-  </motion.div>
+  </MotionCard>
 );
 
 export default AttendanceHistory;

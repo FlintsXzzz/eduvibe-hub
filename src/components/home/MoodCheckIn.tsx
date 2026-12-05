@@ -1,21 +1,12 @@
 import { useStudent } from "@/context/StudentContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { MOODS, moodFromLabel } from "@/lib/moods";
 import { motion } from "framer-motion";
-
-const moods = [
-  { emoji: "😊", label: "Great" },
-  { emoji: "🙂", label: "Good" },
-  { emoji: "😐", label: "Okay" },
-  { emoji: "😔", label: "Low" },
-  { emoji: "😡", label: "Angry" },
-];
 
 const MoodCheckIn = () => {
   const { state, setMood } = useStudent();
   const { user } = useAuth();
-
-  const VALID_MOODS = ['Great', 'Good', 'Okay', 'Low', 'Angry'] as const;
 
   /**
    * Records the selected mood in local state and, when authenticated, persists
@@ -23,7 +14,7 @@ const MoodCheckIn = () => {
    * The allowlist guard prevents injecting arbitrary strings into the DB.
    */
   const handleMood = async (label: string) => {
-    if (!VALID_MOODS.includes(label as any)) return;
+    if (!moodFromLabel(label)) return;
     setMood(label);
     if (user) {
       await supabase.from("mood_logs").insert({ user_id: user.id, mood: label });
@@ -34,7 +25,7 @@ const MoodCheckIn = () => {
     <div className="glass-card p-5">
       <h3 className="text-sm font-medium mb-3">How are you feeling today?</h3>
       <div className="flex items-center justify-between gap-2">
-        {moods.map((m) => (
+        {MOODS.map((m) => (
           <motion.button
             key={m.label}
             whileTap={{ scale: 0.9 }}

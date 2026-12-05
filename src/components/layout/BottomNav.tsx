@@ -1,20 +1,12 @@
-import { Home, BookOpen, Swords, ShoppingBag, Building2 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-
-const tabs = [
-  { to: "/", icon: Home, label: "Home" },
-  { to: "/learning", icon: BookOpen, label: "Learn" },
-  { to: "/quests", icon: Swords, label: "Quests" },
-  { to: "/market", icon: ShoppingBag, label: "Market" },
-  { to: "/facilities", icon: Building2, label: "Facility" },
-];
+import { NAV_ITEMS } from "./nav-items";
 
 const BottomNav = () => {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-glass-border/20 px-2 pb-safe md:hidden">
       <div className="flex items-center justify-around py-2">
-        {tabs.map((tab) => (
+        {NAV_ITEMS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}

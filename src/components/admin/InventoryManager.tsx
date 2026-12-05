@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Package, Plus, Minus, Save, PackageOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { CardHeader, CardSpinner, MotionCard } from "@/components/common/Card";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface MarketItem {
   id: string;
@@ -74,35 +75,20 @@ const InventoryManager = () => {
   };
 
   if (loading) {
-    return (
-      <div className="glass-card p-5 flex justify-center py-12">
-        <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
+    return <CardSpinner />;
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.25 }}
-      className="glass-card p-5 space-y-4"
-    >
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-emerald/20 flex items-center justify-center">
-          <Package size={20} className="text-emerald" />
-        </div>
-        <div>
-          <h2 className="font-display font-semibold text-lg">Inventory</h2>
-          <p className="text-xs text-muted-foreground">{items.length} items in stock</p>
-        </div>
-      </div>
+    <MotionCard delay={0.25}>
+      <CardHeader
+        icon={Package}
+        color="bg-emerald/20 text-emerald"
+        title="Inventory"
+        subtitle={<>{items.length} items in stock</>}
+      />
 
       {items.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground text-sm">
-          <PackageOpen size={32} className="mx-auto mb-2 opacity-30" />
-          No items in inventory
-        </div>
+        <EmptyState icon={PackageOpen} title="No items in inventory" />
       ) : (
         <div className="space-y-2">
           {items.map((item) => {
@@ -168,7 +154,7 @@ const InventoryManager = () => {
           })}
         </div>
       )}
-    </motion.div>
+    </MotionCard>
   );
 };
 

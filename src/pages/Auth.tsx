@@ -4,6 +4,7 @@ import { Sparkles, LogIn, UserPlus, Mail, Lock, User } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { Spinner } from "@/components/common/Spinner";
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -126,7 +127,7 @@ const Auth = () => {
             className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm transition-all hover:shadow-lg hover:shadow-primary/20 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? (
-              <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              <Spinner inverse />
             ) : isSignUp ? (
               <><UserPlus size={16} /> Sign Up</>
             ) : (

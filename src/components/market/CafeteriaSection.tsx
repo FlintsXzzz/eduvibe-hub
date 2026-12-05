@@ -4,6 +4,7 @@ import { Coffee, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { Spinner } from "@/components/common/Spinner";
 
 const emojiMap: Record<string, string> = {
   "Fresh Smoothie": "🥤",
@@ -73,7 +74,7 @@ const CafeteriaSection = () => {
             <div className="flex items-center justify-between mt-1">
               <p className="text-xs text-cyan">{item.price} Coins</p>
               {buying === item.id ? (
-                <div className="w-3 h-3 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                <Spinner size="sm" />
               ) : (
                 <ShoppingCart size={12} className="text-muted-foreground" />
               )}

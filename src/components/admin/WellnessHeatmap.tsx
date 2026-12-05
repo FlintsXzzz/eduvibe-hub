@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { AlertTriangle, Heart, Smile } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, subDays } from "date-fns";
-
-const moodScoreMap: Record<string, number> = {
-  Great: 5, Good: 4, Okay: 3, Low: 2, Angry: 1,
-};
+import { CardHeader, CardSpinner, MotionCard } from "@/components/common/Card";
+import { scoreForMood } from "@/lib/moods";
 
 interface DayMood {
   date: string;
@@ -35,7 +32,7 @@ const WellnessHeatmap = () => {
 
       data?.forEach((m) => {
         const day = format(new Date(m.created_at), "EEE");
-        const score = moodScoreMap[m.mood] ?? 3;
+        const score = scoreForMood(m.mood);
         if (dayMap.has(day)) {
           dayMap.get(day)!.push(score);
         }
@@ -69,35 +66,23 @@ const WellnessHeatmap = () => {
   };
 
   if (loading) {
-    return (
-      <div className="glass-card p-5 flex justify-center py-12">
-        <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
+    return <CardSpinner />;
   }
 
   const stressedDays = days.filter((d) => d.avg > 0 && d.avg < 3);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 }}
-      className="glass-card p-5 space-y-4"
-    >
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-rose/20 flex items-center justify-center">
-          <Heart size={20} className="text-rose" />
-        </div>
-        <div>
-          <h2 className="font-display font-semibold text-lg">Wellness Heatmap</h2>
-          <p className="text-xs text-muted-foreground">
-            {stressedDays.length > 0
-              ? `⚠️ ${stressedDays.length} stressed day${stressedDays.length > 1 ? "s" : ""} detected`
-              : "Class is feeling good! 🎉"}
-          </p>
-        </div>
-      </div>
+    <MotionCard delay={0.2}>
+      <CardHeader
+        icon={Heart}
+        color="bg-rose/20 text-rose"
+        title="Wellness Heatmap"
+        subtitle={
+          stressedDays.length > 0
+            ? `⚠️ ${stressedDays.length} stressed day${stressedDays.length > 1 ? "s" : ""} detected`
+            : "Class is feeling good! 🎉"
+        }
+      />
 
       <div className="grid grid-cols-7 gap-2">
         {days.map((day) => (
@@ -120,7 +105,7 @@ const WellnessHeatmap = () => {
         <span className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-amber/30" /> 3.0-3.9</span>
         <span className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-destructive/30" /> &lt; 3.0 Stressed</span>
       </div>
-    </motion.div>
+    </MotionCard>
   );
 };
 

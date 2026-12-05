@@ -1,14 +1,7 @@
-import { Home, BookOpen, Swords, ShoppingBag, Building2, Shield, Sparkles, LogOut } from "lucide-react";
+import { Sparkles, LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-
-const links = [
-  { to: "/", icon: Home, label: "Home" },
-  { to: "/learning", icon: BookOpen, label: "Learning" },
-  { to: "/quests", icon: Swords, label: "Quests" },
-  { to: "/market", icon: ShoppingBag, label: "Market" },
-  { to: "/facilities", icon: Building2, label: "Facilities" },
-];
+import { ADMIN_NAV_ITEM, NAV_ITEMS, canSee } from "./nav-items";
 
 const DesktopSidebar = () => {
   const { user, role, signOut } = useAuth();
@@ -28,7 +21,7 @@ const DesktopSidebar = () => {
 
       {/* Nav */}
       <nav className="flex-1 px-3 space-y-1">
-        {links.map((link) => (
+        {NAV_ITEMS.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
@@ -46,9 +39,9 @@ const DesktopSidebar = () => {
           </NavLink>
         ))}
 
-        {(role === "teacher" || role === "admin") && (
+        {canSee(ADMIN_NAV_ITEM, role) && (
           <NavLink
-            to="/admin"
+            to={ADMIN_NAV_ITEM.to}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all mt-4 ${
                 isActive
@@ -57,8 +50,8 @@ const DesktopSidebar = () => {
               }`
             }
           >
-            <Shield size={18} />
-            Command Center
+            <ADMIN_NAV_ITEM.icon size={18} />
+            {ADMIN_NAV_ITEM.label}
           </NavLink>
         )}
       </nav>

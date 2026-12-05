@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
+import { CardHeader } from "@/components/common/Card";
 import {
   Radar,
   RadarChart,
@@ -26,15 +27,13 @@ const SmartGradebook = ({ data }: SmartGradebookProps) => (
     transition={{ delay: 0.1 }}
     className="glass-card p-5"
   >
-    <div className="flex items-center gap-3 mb-4">
-      <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-        <BarChart3 size={20} className="text-primary" />
-      </div>
-      <div>
-        <h2 className="font-display font-semibold text-lg">Smart Gradebook</h2>
-        <p className="text-xs text-muted-foreground">Your competency radar</p>
-      </div>
-    </div>
+    <CardHeader
+      className="mb-4"
+      icon={BarChart3}
+      color="bg-primary/20 text-primary"
+      title="Smart Gradebook"
+      subtitle="Your competency radar"
+    />
 
     <div className="w-full h-[280px]">
       <ResponsiveContainer width="100%" height="100%">

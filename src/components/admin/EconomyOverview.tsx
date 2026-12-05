@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { TrendingUp, Coins } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { format, subDays } from "date-fns";
+import { CardHeader, CardSpinner, MotionCard } from "@/components/common/Card";
 
 interface DayData {
   date: string;
@@ -68,29 +68,17 @@ const EconomyOverview = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="glass-card p-5 flex justify-center py-12">
-        <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
+    return <CardSpinner />;
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-      className="glass-card p-5 space-y-4"
-    >
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-amber/20 flex items-center justify-center">
-          <Coins size={20} className="text-amber" />
-        </div>
-        <div>
-          <h2 className="font-display font-semibold text-lg">Economy Overview</h2>
-          <p className="text-xs text-muted-foreground">Last 7 days</p>
-        </div>
-      </div>
+    <MotionCard delay={0.15}>
+      <CardHeader
+        icon={Coins}
+        color="bg-amber/20 text-amber"
+        title="Economy Overview"
+        subtitle="Last 7 days"
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
@@ -128,7 +116,7 @@ const EconomyOverview = () => {
           </LineChart>
         </ResponsiveContainer>
       </div>
-    </motion.div>
+    </MotionCard>
   );
 };
 

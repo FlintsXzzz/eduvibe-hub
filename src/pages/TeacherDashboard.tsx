@@ -4,6 +4,10 @@ import { Shield, CheckCircle2, Clock, Sparkles, TrendingUp, TrendingDown, Minus 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { Spinner } from "@/components/common/Spinner";
+import { CardHeader, MotionCard } from "@/components/common/Card";
+import { EmptyState } from "@/components/common/EmptyState";
+import { MOODS, emojiForMood, scoreForMood } from "@/lib/moods";
 import EconomyOverview from "@/components/admin/EconomyOverview";
 import WellnessHeatmap from "@/components/admin/WellnessHeatmap";
 import InventoryManager from "@/components/admin/InventoryManager";
@@ -23,14 +27,6 @@ interface MoodEntry {
   mood: string;
   created_at: string;
 }
-
-const moodScoreMap: Record<string, number> = {
-  Great: 5, Good: 4, Okay: 3, Low: 2, Angry: 1,
-};
-
-const moodEmojis: Record<string, string> = {
-  Great: "😊", Good: "🙂", Okay: "😐", Low: "😔", Angry: "😡",
-};
 
 const TeacherDashboard = () => {
   const { user } = useAuth();
@@ -119,7 +115,7 @@ const TeacherDashboard = () => {
   });
 
   const avgMood = moods.length > 0
-    ? moods.reduce((sum, m) => sum + (moodScoreMap[m.mood] ?? 3), 0) / moods.length
+    ? moods.reduce((sum, m) => sum + scoreForMood(m.mood), 0) / moods.length
     : 0;
 
   const trendIcon = avgMood >= 3.5
@@ -133,7 +129,7 @@ const TeacherDashboard = () => {
   if (loading) {
     return (
       <div className="p-4 md:p-8 max-w-2xl mx-auto flex items-center justify-center min-h-[50vh]">
-        <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+        <Spinner size="lg" />
       </div>
     );
   }
@@ -147,29 +143,20 @@ const TeacherDashboard = () => {
         </div>
 
         {/* Quest Approval */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="glass-card p-5 space-y-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-              <Sparkles size={20} className="text-primary" />
-            </div>
-            <div>
-              <h2 className="font-display font-semibold text-lg">Quest Approval</h2>
-              <p className="text-xs text-muted-foreground">
+        <MotionCard delay={0.05}>
+          <CardHeader
+            icon={Sparkles}
+            color="bg-primary/20 text-primary"
+            title="Quest Approval"
+            subtitle={
+              <>
                 {submissions.length} pending submission{submissions.length !== 1 ? "s" : ""}
-              </p>
-            </div>
-          </div>
+              </>
+            }
+          />
 
           {submissions.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">
-              <Clock size={32} className="mx-auto mb-2 opacity-30" />
-              No pending submissions
-            </div>
+            <EmptyState icon={Clock} title="No pending submissions" />
           ) : (
             <div className="space-y-2">
               {submissions.map((sub, i) => (
@@ -197,15 +184,10 @@ const TeacherDashboard = () => {
               ))}
             </div>
           )}
-        </motion.div>
+        </MotionCard>
 
         {/* Wellness Monitoring */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="glass-card p-5 space-y-4"
-        >
+        <MotionCard delay={0.1}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-cyan/20 flex items-center justify-center">
               {trendIcon}
@@ -219,18 +201,16 @@ const TeacherDashboard = () => {
           </div>
 
           {moods.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">
-              No mood data yet
-            </div>
+            <EmptyState title="No mood data yet" />
           ) : (
             <>
               <div className="space-y-2">
-                {["Great", "Good", "Okay", "Low", "Angry"].map((mood) => {
+                {MOODS.map(({ label: mood }) => {
                   const count = moodCounts[mood] || 0;
                   const pct = moods.length > 0 ? (count / moods.length) * 100 : 0;
                   return (
                     <div key={mood} className="flex items-center gap-3">
-                      <span className="text-lg w-7 text-center">{moodEmojis[mood]}</span>
+                      <span className="text-lg w-7 text-center">{emojiForMood(mood)}</span>
                       <span className="text-xs w-12 text-muted-foreground">{mood}</span>
                       <div className="flex-1 h-2 rounded-full bg-secondary/60 overflow-hidden">
                         <motion.div
@@ -260,7 +240,7 @@ const TeacherDashboard = () => {
               </div>
             </>
           )}
-        </motion.div>
+        </MotionCard>
 
         {/* Economy Overview */}
         <EconomyOverview />

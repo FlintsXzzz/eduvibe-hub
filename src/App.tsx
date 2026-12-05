@@ -7,6 +7,7 @@ import { StudentProvider } from "@/context/StudentContext";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { CoinAnimationProvider } from "@/components/ui/CoinAnimation";
 import MainLayout from "@/components/layout/MainLayout";
+import { Spinner } from "@/components/common/Spinner";
 import Index from "./pages/Index";
 import Learning from "./pages/Learning";
 import Quests from "./pages/Quests";
@@ -18,13 +19,19 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+const RouteFallback = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <Spinner size="lg" />
+  </div>
+);
+
 /**
  * Redirects unauthenticated visitors to `/auth`. Shows a spinner while the
  * initial session check is in-flight to avoid a flash-of-unauthenticated state.
  */
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <RouteFallback />;
   if (!user) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 };
@@ -36,7 +43,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
  */
 const TeacherRoute = ({ children }: { children: React.ReactNode }) => {
   const { role, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <RouteFallback />;
   if (role !== "teacher" && role !== "admin") return <Navigate to="/" replace />;
   return <>{children}</>;
 };

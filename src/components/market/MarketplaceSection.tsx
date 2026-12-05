@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import MarketItemCard from "./MarketItemCard";
+import { Spinner } from "@/components/common/Spinner";
 
 interface MarketItem {
   id: string;
@@ -98,7 +99,7 @@ const MarketplaceSection = () => {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <Spinner size="lg" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-card p-8 flex flex-col items-center text-center">

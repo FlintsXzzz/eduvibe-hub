@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { CalendarDays, FlaskConical, Music, BookOpen, Clock, Check } from "lucide-react";
 import { toast } from "sonner";
+import { CardHeader, MotionCard } from "@/components/common/Card";
 
 interface Facility {
   id: string;
@@ -38,20 +38,13 @@ const FacilityBooking = () => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-card p-5 space-y-4"
-    >
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-          <CalendarDays size={20} className="text-primary" />
-        </div>
-        <div>
-          <h2 className="font-display font-semibold text-lg">Room Booking</h2>
-          <p className="text-xs text-muted-foreground">Select a facility & time slot</p>
-        </div>
-      </div>
+    <MotionCard>
+      <CardHeader
+        icon={CalendarDays}
+        color="bg-primary/20 text-primary"
+        title="Room Booking"
+        subtitle="Select a facility & time slot"
+      />
 
       {/* Facility selector */}
       <div className="flex gap-2">
@@ -111,7 +104,7 @@ const FacilityBooking = () => {
       >
         Book Now
       </button>
-    </motion.div>
+    </MotionCard>
   );
 };
 
