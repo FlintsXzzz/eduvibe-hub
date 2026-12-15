@@ -87,6 +87,32 @@ describe("StudentProvider", () => {
     expect(result.current.state.mood).toBe("happy");
   });
 
+  it("allows spending exactly the full balance", () => {
+    const { result } = renderStudent();
+    let ok: boolean | undefined;
+    act(() => {
+      ok = result.current.spendCoins(120, "All in");
+    });
+    expect(ok).toBe(true);
+    expect(result.current.state.eduCoins).toBe(0);
+  });
+
+  it("levels up exactly at the threshold", () => {
+    const { result } = renderStudent();
+    // level 3 at 450 XP; level 4 needs 800 total.
+    act(() => result.current.addXP(350));
+    expect(result.current.state.level).toBe(4);
+    expect(result.current.state.xp).toBe(0);
+  });
+
+  it("applies several level-ups from a single large XP grant", () => {
+    const { result } = renderStudent();
+    act(() => result.current.addXP(1500));
+    // 450 + 1500 = 1950 -> -800 (level 4) -> -1118 (level 5) -> 32 left.
+    expect(result.current.state.level).toBe(5);
+    expect(result.current.state.xp).toBe(32);
+  });
+
   it("throws when used outside the provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => renderHook(() => useStudent())).toThrow(
