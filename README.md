@@ -1,73 +1,120 @@
-# Welcome to your Lovable project
+# EduVibe Hub
 
-## Project info
+A student gamification web app: students earn XP and EduCoins by completing
+quests and lessons, spend coins in a marketplace and on campus facilities, log
+their mood, and teachers review submissions and class mood trends from a
+dashboard.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Built with React 18 + TypeScript + Vite, styled with Tailwind CSS and shadcn/ui
+components, backed by Supabase (Postgres + Auth + Row Level Security).
 
-## How can I edit this code?
+## Stack
 
-There are several ways of editing your application.
+- **Frontend**: React 18, TypeScript, Vite, React Router
+- **UI**: Tailwind CSS, shadcn/ui (Radix primitives), lucide icons, framer-motion, sonner toasts
+- **State / data**: React Context (student demo state), TanStack React Query, Supabase JS client
+- **Backend**: Supabase (Postgres, Auth, RLS policies defined in `supabase/migrations/`)
+- **Forms / validation**: react-hook-form + zod
+- **Charts**: recharts
+- **Testing**: Vitest + Testing Library (jsdom)
+- **PWA**: vite-plugin-pwa (`usePWAInstall` hook)
 
-**Use Lovable**
+## Features by route
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Routes are declared in `src/App.tsx`:
 
-Changes made via Lovable will be committed automatically to this repo.
+| Route | Page | Access |
+| --- | --- | --- |
+| `/auth` | Sign in / sign up (`Auth`) | Public |
+| `/` | Home dashboard (`Index`) | Protected (signed-in) |
+| `/learning` | Lessons (`Learning`) | Protected |
+| `/quests` | Available quests + my submissions (`Quests`) | Protected |
+| `/market` | Marketplace and cafeteria (`Market`) | Protected |
+| `/facilities` | Campus facilities (`Facilities`) | Protected |
+| `/admin` | Teacher dashboard: command center, quest approval, class mood trend (`TeacherDashboard`) | Teacher/admin only |
+| `*` | Not found (`NotFound`) | Public |
 
-**Use your preferred IDE**
+Protected pages render inside `MainLayout` (bottom nav on mobile, desktop
+sidebar). `ProtectedRoute` requires a signed-in user; `TeacherRoute` additionally
+requires a teacher/admin role (see `src/components/routing/RouteGuards.tsx`).
+Routes are lazy-loaded behind a `Suspense` fallback.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Local development
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requirements: Node.js and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
+cp .env.example .env.local   # then fill in real values
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Environment variables (names only — see `.env.example`):
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_PROJECT_ID`
 
-**Use GitHub Codespaces**
+These are `VITE_`-prefixed, so Vite inlines them into the public client bundle by
+design. The Supabase anon/publishable key is meant to be public; real access
+control is Row Level Security on the database, not key secrecy
+(`src/integrations/supabase/client.ts`). If the URL or key is missing the app
+throws at load time (a `vite build` still succeeds with missing env vars).
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Supabase setup
 
-## What technologies are used for this project?
+The database schema lives in `supabase/migrations/` (11 migrations). Apply them
+with the Supabase CLI (`supabase db reset` for a local stack, or `supabase db push`
+against a linked project) and configure the connection in `supabase/config.toml`.
+Tables include `profiles`, `user_roles`, `market_items`, `transactions`,
+`quest_submissions`, `mood_logs`, `notifications` and class tables, all guarded
+by RLS policies.
 
-This project is built with:
+## Scripts
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+From `package.json`:
 
-## How can I deploy this project?
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Production build (`vite build`) |
+| `npm run build:dev` | Development-mode build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | ESLint |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Vitest in watch mode |
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Architecture
 
-## Can I connect a custom domain to my Lovable project?
+`src/App.tsx` composes providers in this order:
 
-Yes, you can!
+`QueryClientProvider` → `TooltipProvider` → `AuthProvider` (Supabase auth
+session) → `StudentProvider` → `CoinAnimationProvider` → `BrowserRouter`.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- **Auth**: `src/hooks/useAuth.tsx` wraps the Supabase session; `RouteGuards`
+  consumes it to gate routes.
+- **Data**: Supabase client in `src/integrations/supabase/client.ts`; server
+  state is fetched with React Query. Types in `src/integrations/supabase/types.ts`
+  are generated from the database.
+- **Student state caveat**: `src/context/StudentContext.tsx` holds the
+  student's XP, level, EduCoins, mood and transaction history in React state
+  seeded with demo values (`defaultState`). This is client-side demo state, not
+  persisted to the database by the context itself.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Security
+
+See [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md) for the full review of
+generated Supabase types vs. migrations, including the `buy_item` SECURITY
+DEFINER analysis. A read-only verification checklist is provided in
+[`scripts/check-remote-objects.sql`](scripts/check-remote-objects.sql) for
+running against the live project's SQL editor. The remote-state checks are
+**currently unverified** in this environment (no Supabase credentials); the
+review document explains how to close them.
+
+## Testing
+
+`npm test` runs Vitest: 16 tests covering route guards
+(`src/components/routing/RouteGuards.test.tsx`) and the student context / XP
+curve (`src/context/StudentContext.test.tsx`). CI runs on CircleCI
+(`.circleci/config.yml`): a `test-node` job (`npm test`) followed by a
+`build-node` job (`npm run build`).
