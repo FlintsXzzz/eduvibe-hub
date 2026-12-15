@@ -3,6 +3,13 @@
 Status: **open** · Scope: `src/integrations/supabase/types.ts` vs. `supabase/migrations/` (11 migrations)
 Last verified against the repo: 2026-12-15.
 
+> **2026-12-15 update:** remediation for the economy/privilege findings (E-1..E-5)
+> and the remote-only debug objects is in
+> `supabase/migrations/20261215093000_b7e4c2d1-9a3f-4c5e-8d6b-1f2a3c4d5e6f.sql`
+> (plus `supabase/tests/economy_security.test.sql`). It is **not applied to the
+> remote project yet** — the owner must run `supabase db push` (or paste it in the
+> dashboard SQL editor) and then re-run `scripts/check-remote-objects.sql`.
+
 ## 1. Objects present in generated types, absent from migrations
 
 `types.ts` is generated from the **remote** database (`supabase gen types`), while the
