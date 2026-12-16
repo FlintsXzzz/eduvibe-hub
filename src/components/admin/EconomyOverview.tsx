@@ -110,12 +110,16 @@ const EconomyOverview = () => {
       </div>
 
       {/* Chart */}
-      <div className="h-48">
+      <div
+        className="h-48"
+        role="img"
+        aria-label={`EduCoin transaction volume over the last 7 days: ${data.map((d) => `${d.date} ${d.volume}`).join(", ")}`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="date" tick={{ fontSize: 10, fill: "rgba(255,255,255,0.4)" }} />
-            <YAxis tick={{ fontSize: 10, fill: "rgba(255,255,255,0.4)" }} />
+            <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+            <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
             <Tooltip
               contentStyle={{
                 backgroundColor: "rgba(15,23,42,0.9)",

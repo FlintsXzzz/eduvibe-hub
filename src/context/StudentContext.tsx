@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useState, ReactNode } from "react";
 
 export type UserRole = "student" | "teacher" | "admin";
 
@@ -27,10 +27,26 @@ interface StudentContextType {
   spendCoins: (amount: number, label: string) => boolean;
   earnCoins: (amount: number, label: string) => void;
   setMood: (mood: string) => void;
+  /** Replaces the demo XP/level with server values (profiles.xp). */
+  hydrateProgress: (totalXp: number) => void;
 }
 
 /** XP required to reach `level + 1`. Uses a 1.5-power curve so higher levels demand disproportionately more XP. */
 const xpForLevel = (level: number) => Math.floor(100 * Math.pow(level, 1.5));
+
+/**
+ * Inverse of the addXP loop: splits cumulative XP (profiles.xp, credited by
+ * approve_quest_submission) into a level and the XP remainder within it.
+ */
+const deriveProgressFromTotalXp = (totalXp: number) => {
+  let level = 1;
+  let xp = Math.max(0, Math.floor(totalXp || 0));
+  while (xp >= xpForLevel(level + 1)) {
+    xp -= xpForLevel(level + 1);
+    level++;
+  }
+  return { level, xp };
+};
 
 const defaultState: StudentState = {
   name: "Alex Rivera",
@@ -100,8 +116,12 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
   const setMood = (mood: string) => setState((prev) => ({ ...prev, mood }));
 
+  const hydrateProgress = useCallback((totalXp: number) => {
+    setState((prev) => ({ ...prev, ...deriveProgressFromTotalXp(totalXp) }));
+  }, []);
+
   return (
-    <StudentContext.Provider value={{ state, addXP, spendCoins, earnCoins, setMood }}>
+    <StudentContext.Provider value={{ state, addXP, spendCoins, earnCoins, setMood, hydrateProgress }}>
       {children}
     </StudentContext.Provider>
   );
@@ -114,4 +134,4 @@ export const useStudent = () => {
   return ctx;
 };
 
-export { xpForLevel };
+export { xpForLevel, deriveProgressFromTotalXp };

@@ -32,11 +32,31 @@ const moodEmojis: Record<string, string> = {
   Great: "😊", Good: "🙂", Okay: "😐", Low: "😔", Angry: "😡",
 };
 
+interface QuestReward {
+  submission_id: string;
+  xp_granted: number;
+  coins_granted: number;
+  new_balance: number;
+  new_xp: number;
+}
+
+// The `approve_quest_submission` RPC ships in the 20261216 migration. The
+// generated Database types are refreshed separately, so this call goes through
+// a narrowly cast client until that happens (same pattern as MarketplaceSection).
+const rewardDb = supabase as unknown as {
+  rpc: (
+    fn: "approve_quest_submission",
+    args: { _submission_id: string },
+  ) => PromiseLike<{ data: QuestReward[] | null; error: { message: string } | null }>;
+};
+
 const TeacherDashboard = () => {
   const { user } = useAuth();
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [moods, setMoods] = useState<MoodEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  // Per-submission busy flag: a double click must not fire two approvals.
+  const [approving, setApproving] = useState<Record<string, boolean>>({});
 
   /**
    * Loads all pending quest submissions (with resolved student names) and the
@@ -44,38 +64,45 @@ const TeacherDashboard = () => {
    */
   const fetchData = async () => {
     setLoading(true);
+    try {
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
 
-    const { data: subs } = await supabase
-      .from("quest_submissions")
-      .select("*")
-      .eq("status", "pending")
-      .order("submitted_at", { ascending: false });
+      // Moods are independent of submissions, so both queries run together.
+      const [{ data: subs }, { data: moodData }] = await Promise.all([
+        supabase
+          .from("quest_submissions")
+          .select("*")
+          .eq("status", "pending")
+          .order("submitted_at", { ascending: false }),
+        supabase
+          .from("mood_logs")
+          .select("mood, created_at")
+          .gte("created_at", weekAgo.toISOString())
+          .order("created_at", { ascending: false }),
+      ]);
 
-    if (subs && subs.length > 0) {
-      const studentIds = [...new Set(subs.map((s) => s.student_id))];
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("id, name")
-        .in("id", studentIds);
+      if (subs && subs.length > 0) {
+        const studentIds = [...new Set(subs.map((s) => s.student_id))];
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, name")
+          .in("id", studentIds);
 
-      const nameMap = new Map(profiles?.map((p) => [p.id, p.name]) ?? []);
-      setSubmissions(
-        subs.map((s) => ({ ...s, student_name: nameMap.get(s.student_id) || "Student" }))
-      );
-    } else {
-      setSubmissions([]);
+        const nameMap = new Map(profiles?.map((p) => [p.id, p.name]) ?? []);
+        setSubmissions(
+          subs.map((s) => ({ ...s, student_name: nameMap.get(s.student_id) || "Student" }))
+        );
+      } else {
+        setSubmissions([]);
+      }
+
+      setMoods(moodData ?? []);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not load dashboard data");
+    } finally {
+      setLoading(false);
     }
-
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
-    const { data: moodData } = await supabase
-      .from("mood_logs")
-      .select("mood, created_at")
-      .gte("created_at", weekAgo.toISOString())
-      .order("created_at", { ascending: false });
-
-    setMoods(moodData ?? []);
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -83,34 +110,42 @@ const TeacherDashboard = () => {
   }, []);
 
   /**
-   * Approves a quest submission and grants the student their XP and coins.
-   * The UPDATE is filtered by `.eq("status", "pending")` so concurrent approvals
-   * by two teachers resolve safely — the second one gets an empty result set and
-   * shows an informational error instead of double-granting rewards.
+   * Approves a quest submission through the server-side reward RPC.
+   * The RPC is SECURITY DEFINER, teacher/admin only and pays the reward
+   * exactly once; a second call errors with 'submission already processed'.
    */
   const handleApprove = async (sub: Submission) => {
-    const { data, error } = await supabase
-      .from("quest_submissions")
-      .update({
-        status: "approved",
-        approved_at: new Date().toISOString(),
-        approved_by: user?.id,
-      })
-      .eq("id", sub.id)
-      .eq("status", "pending")
-      .select();
+    if (approving[sub.id]) return;
+    setApproving((prev) => ({ ...prev, [sub.id]: true }));
+    try {
+      const { data, error } = await rewardDb.rpc("approve_quest_submission", {
+        _submission_id: sub.id,
+      });
 
-    if (error) {
-      toast.error("Failed to approve");
-      return;
-    }
-    if (!data || data.length === 0) {
-      toast.error("This submission was already processed");
+      if (error) {
+        if (error.message.includes("already processed")) {
+          toast.info("This submission was already processed");
+          setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
+        } else {
+          toast.error(error.message);
+        }
+        return;
+      }
+
+      const reward = data?.[0];
+      toast.success(
+        `Approved! ${reward?.xp_granted ?? sub.xp_reward} XP & ${reward?.coins_granted ?? sub.coins_reward} coins granted`
+      );
       setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
-      return;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Approval failed");
+    } finally {
+      setApproving((prev) => {
+        const next = { ...prev };
+        delete next[sub.id];
+        return next;
+      });
     }
-    toast.success(`Approved! ${sub.xp_reward} XP & ${sub.coins_reward} coins granted to ${sub.student_name}`);
-    setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
   };
 
   const moodCounts: Record<string, number> = {};
@@ -188,7 +223,9 @@ const TeacherDashboard = () => {
                   </div>
                   <button
                     onClick={() => handleApprove(sub)}
-                    className="ml-3 shrink-0 px-3 py-1.5 rounded-lg bg-emerald/20 text-emerald text-xs font-semibold hover:bg-emerald/30 transition-colors flex items-center gap-1"
+                    disabled={!!approving[sub.id]}
+                    aria-busy={!!approving[sub.id]}
+                    className="ml-3 shrink-0 px-3 py-1.5 rounded-lg bg-emerald/20 text-emerald text-xs font-semibold hover:bg-emerald/30 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <CheckCircle2 size={14} />
                     Approve
@@ -232,7 +269,14 @@ const TeacherDashboard = () => {
                     <div key={mood} className="flex items-center gap-3">
                       <span className="text-lg w-7 text-center">{moodEmojis[mood]}</span>
                       <span className="text-xs w-12 text-muted-foreground">{mood}</span>
-                      <div className="flex-1 h-2 rounded-full bg-secondary/60 overflow-hidden">
+                      <div
+                        role="progressbar"
+                        aria-label={`${mood} mood check-ins`}
+                        aria-valuenow={count}
+                        aria-valuemin={0}
+                        aria-valuemax={moods.length}
+                        className="flex-1 h-2 rounded-full bg-secondary/60 overflow-hidden"
+                      >
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${pct}%` }}

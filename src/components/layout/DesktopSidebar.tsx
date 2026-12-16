@@ -23,7 +23,7 @@ const DesktopSidebar = () => {
         <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center glow-primary">
           <Sparkles className="text-primary" size={20} />
         </div>
-        <h1 className="font-display text-xl font-bold gradient-text-primary">EduVibe</h1>
+        <div className="font-display text-xl font-bold gradient-text-primary">EduVibe</div>
       </div>
 
       {/* Nav */}
@@ -73,7 +73,7 @@ const DesktopSidebar = () => {
             <p className="text-sm font-medium truncate">{displayName}</p>
             <p className="text-xs text-muted-foreground capitalize">{role ?? "student"}</p>
           </div>
-          <button onClick={signOut} className="p-1.5 rounded-lg hover:bg-secondary/50 text-muted-foreground transition-colors">
+          <button onClick={signOut} aria-label="Sign out" className="p-1.5 rounded-lg hover:bg-secondary/50 text-muted-foreground transition-colors">
             <LogOut size={16} />
           </button>
         </div>

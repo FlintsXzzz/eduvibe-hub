@@ -221,6 +221,15 @@ const Quests = () => {
                 <button
                   onClick={() => submitQuest(q)}
                   disabled={!!submitting || isPending || isApproved}
+                  aria-label={
+                    isApproved
+                      ? `${q.title}: approved`
+                      : isPending
+                      ? `${q.title}: pending review`
+                      : submitting === q.id
+                      ? `Submitting ${q.title}`
+                      : `Submit ${q.title}`
+                  }
                   className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                     isApproved
                       ? "bg-primary/20"

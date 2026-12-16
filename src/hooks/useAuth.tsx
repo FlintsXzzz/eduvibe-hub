@@ -7,12 +7,15 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   role: "student" | "teacher" | "admin" | null;
-  signUp: (email: string, password: string, name: string, role: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** Highest-privilege role wins when a user has several `user_roles` rows. */
+const ROLE_PRIORITY = ["admin", "teacher", "student"] as const;
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -21,16 +24,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [role, setRole] = useState<"student" | "teacher" | "admin" | null>(null);
 
   /**
-   * Loads the user's role from `user_roles`. Falls back to `"student"` when no
-   * row exists so new sign-ups are never left without a role.
+   * Loads the user's role from `user_roles`. A user may have several rows
+   * (staff are both `student` and `teacher`), so all rows are fetched and the
+   * highest-privilege role wins: admin > teacher > student. Falls back to
+   * `"student"` when no row exists so new sign-ups are never left without a role.
    */
   const fetchRole = async (userId: string) => {
     const { data } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", userId)
-      .maybeSingle();
-    setRole((data?.role as AuthContextType["role"]) ?? "student");
+      .eq("user_id", userId);
+    const roles = (data ?? []).map((row) => row.role as string);
+    const preferred = ROLE_PRIORITY.find((candidate) => roles.includes(candidate));
+    setRole(preferred ?? "student");
   };
 
   useEffect(() => {
@@ -59,17 +65,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   /**
-   * Registers a new user. `name` and `role` are stored in Supabase user
-   * metadata; a database trigger is responsible for writing the corresponding
-   * row into `user_roles`.
+   * Registers a new user. Only `name` is stored in Supabase user metadata;
+   * roles are assigned out of band and can never be chosen at sign-up.
    */
-  const signUp = async (email: string, password: string, name: string, role: string) => {
+  const signUp = async (email: string, password: string, name: string) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { name, role },
+        data: { name },
       },
     });
     return { error: error as Error | null };

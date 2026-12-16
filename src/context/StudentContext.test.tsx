@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { StudentProvider, useStudent, xpForLevel } from "./StudentContext";
+import {
+  StudentProvider,
+  useStudent,
+  xpForLevel,
+  deriveProgressFromTotalXp,
+} from "./StudentContext";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <StudentProvider>{children}</StudentProvider>
@@ -119,5 +124,24 @@ describe("StudentProvider", () => {
       "useStudent must be used within StudentProvider",
     );
     spy.mockRestore();
+  });
+});
+
+describe("deriveProgressFromTotalXp", () => {
+  it("is the inverse of the addXP loop", () => {
+    expect(deriveProgressFromTotalXp(0)).toEqual({ level: 1, xp: 0 });
+    expect(deriveProgressFromTotalXp(281)).toEqual({ level: 1, xp: 281 });
+    expect(deriveProgressFromTotalXp(282)).toEqual({ level: 2, xp: 0 });
+    expect(deriveProgressFromTotalXp(282 + 519)).toEqual({ level: 3, xp: 0 });
+    expect(deriveProgressFromTotalXp(1200)).toEqual({ level: 3, xp: 399 });
+  });
+});
+
+describe("hydrateProgress", () => {
+  it("replaces the demo progress with server values", () => {
+    const { result } = renderStudent();
+    act(() => result.current.hydrateProgress(1200));
+    expect(result.current.state.level).toBe(3);
+    expect(result.current.state.xp).toBe(399);
   });
 });

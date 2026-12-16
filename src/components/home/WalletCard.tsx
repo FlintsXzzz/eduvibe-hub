@@ -63,45 +63,56 @@ const WalletCard = () => {
   const displayBalance = user ? (loading ? null : balance) : state.eduCoins;
 
   return (
-    <div className="glass-card p-5 relative overflow-hidden">
+    <div className="glass-card p-5 relative overflow-hidden" aria-busy={!!user && loading}>
       {/* Glow accent */}
-      <div className="absolute -top-10 -right-10 w-32 h-32 bg-cyan/20 rounded-full blur-3xl" />
+      <div className="absolute -top-10 -right-10 w-32 h-32 bg-cyan/20 rounded-full blur-3xl pointer-events-none" aria-hidden />
 
-      <div className="flex items-center justify-between mb-4 relative z-10">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-cyan/20 flex items-center justify-center">
+      <div className="flex items-center justify-between gap-3 mb-4 relative z-10">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="w-8 h-8 shrink-0 rounded-lg bg-cyan/20 flex items-center justify-center" aria-hidden>
             <Wallet size={16} className="text-cyan" />
           </div>
-          <span className="text-sm text-muted-foreground">EduCoins</span>
+          <h3 className="truncate text-sm font-medium">EduCoins</h3>
         </div>
-        {user && loading && <Loader2 size={14} className="animate-spin text-muted-foreground" />}
+        {user && loading && (
+          <Loader2 size={14} className="shrink-0 motion-safe:animate-spin text-muted-foreground" aria-hidden />
+        )}
       </div>
 
-      <p className="text-3xl font-display font-bold gradient-text-cyan relative z-10">
+      <p className="text-3xl font-display font-bold tabular-nums gradient-text-cyan relative z-10">
         {displayBalance === null ? (
-          <span className="text-muted-foreground text-xl">—</span>
+          <>
+            <span className="text-muted-foreground text-xl" aria-hidden>—</span>
+            {user && loading && <span className="sr-only">Loading balance</span>}
+          </>
         ) : (
-          displayBalance
+          displayBalance.toLocaleString()
         )}
       </p>
 
       {/* Transaction list */}
       <div className="mt-4 space-y-2 relative z-10">
-        {state.transactions.slice(0, 3).map((tx) => (
-          <div key={tx.id} className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2">
-              {tx.type === "earn" ? (
-                <ArrowDownLeft size={14} className="text-emerald" />
-              ) : (
-                <ArrowUpRight size={14} className="text-destructive" />
-              )}
-              <span className="text-muted-foreground truncate max-w-[180px]">{tx.label}</span>
+        {state.transactions.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No transactions yet</p>
+        ) : (
+          state.transactions.slice(0, 3).map((tx) => (
+            <div key={tx.id} className="flex items-center justify-between gap-3 text-sm">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="shrink-0" aria-hidden>
+                  {tx.type === "earn" ? (
+                    <ArrowDownLeft size={14} className="text-emerald" />
+                  ) : (
+                    <ArrowUpRight size={14} className="text-destructive" />
+                  )}
+                </span>
+                <span className="min-w-0 truncate text-muted-foreground" title={tx.label}>{tx.label}</span>
+              </div>
+              <span className={`shrink-0 tabular-nums font-medium ${tx.type === "earn" ? "text-emerald" : "text-destructive"}`}>
+                {tx.amount > 0 ? "+" : ""}{tx.amount}
+              </span>
             </div>
-            <span className={tx.type === "earn" ? "text-emerald font-medium" : "text-destructive font-medium"}>
-              {tx.amount > 0 ? "+" : ""}{tx.amount}
-            </span>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

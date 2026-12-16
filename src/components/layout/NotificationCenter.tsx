@@ -27,6 +27,8 @@ const NotificationCenter = () => {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
+        aria-expanded={open}
         className="relative p-2 rounded-lg hover:bg-secondary/50 transition-colors"
       >
         <Bell size={20} className="text-muted-foreground" />

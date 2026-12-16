@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,34 +29,36 @@ const RouteFallback = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <StudentProvider>
-          <CoinAnimationProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
-                  <Route path="/auth" element={<Auth />} />
-                  <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/learning" element={<Learning />} />
-                    <Route path="/quests" element={<Quests />} />
-                    <Route path="/market" element={<Market />} />
-                    <Route path="/facilities" element={<Facilities />} />
-                    <Route path="/admin" element={<TeacherRoute><TeacherDashboard /></TeacherRoute>} />
-                  </Route>
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </CoinAnimationProvider>
-        </StudentProvider>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <MotionConfig reducedMotion="user">
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <StudentProvider>
+            <CoinAnimationProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/auth" element={<Auth />} />
+                    <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                      <Route path="/" element={<Index />} />
+                      <Route path="/learning" element={<Learning />} />
+                      <Route path="/quests" element={<Quests />} />
+                      <Route path="/market" element={<Market />} />
+                      <Route path="/facilities" element={<Facilities />} />
+                      <Route path="/admin" element={<TeacherRoute><TeacherDashboard /></TeacherRoute>} />
+                    </Route>
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </CoinAnimationProvider>
+          </StudentProvider>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </MotionConfig>
 );
 
 export default App;

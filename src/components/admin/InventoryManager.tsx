@@ -125,6 +125,7 @@ const InventoryManager = () => {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => updateEdit(item.id, "price", currentPrice - 1)}
+                    aria-label={`Decrease price for ${item.title}`}
                     className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center hover:bg-secondary/80"
                   >
                     <Minus size={10} />
@@ -132,6 +133,7 @@ const InventoryManager = () => {
                   <span className="text-xs font-medium w-10 text-center">{currentPrice}c</span>
                   <button
                     onClick={() => updateEdit(item.id, "price", currentPrice + 1)}
+                    aria-label={`Increase price for ${item.title}`}
                     className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center hover:bg-secondary/80"
                   >
                     <Plus size={10} />
@@ -142,6 +144,7 @@ const InventoryManager = () => {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => updateEdit(item.id, "stock", currentStock - 1)}
+                    aria-label={`Decrease stock for ${item.title}`}
                     className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center hover:bg-secondary/80"
                   >
                     <Minus size={10} />
@@ -149,6 +152,7 @@ const InventoryManager = () => {
                   <span className="text-xs font-medium w-8 text-center">{currentStock}</span>
                   <button
                     onClick={() => updateEdit(item.id, "stock", currentStock + 1)}
+                    aria-label={`Increase stock for ${item.title}`}
                     className="w-6 h-6 rounded bg-secondary/60 flex items-center justify-center hover:bg-secondary/80"
                   >
                     <Plus size={10} />
@@ -158,6 +162,7 @@ const InventoryManager = () => {
                 {hasChanges && (
                   <button
                     onClick={() => saveItem(item)}
+                    aria-label={`Save changes for ${item.title}`}
                     className="p-1.5 rounded-lg bg-emerald/20 text-emerald hover:bg-emerald/30 transition-colors"
                   >
                     <Save size={14} />

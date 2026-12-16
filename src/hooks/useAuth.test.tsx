@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 const mocks = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
   getSession: vi.fn(),
-  maybeSingle: vi.fn(),
+  eq: vi.fn(),
   from: vi.fn(),
   signOut: vi.fn(),
 }));
@@ -33,18 +33,18 @@ const renderAuth = () => renderHook(() => useAuth(), { wrapper });
 beforeEach(() => {
   mocks.onAuthStateChange.mockReset();
   mocks.getSession.mockReset();
-  mocks.maybeSingle.mockReset();
+  mocks.eq.mockReset();
   mocks.from.mockReset();
   mocks.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   mocks.from.mockReturnValue({
-    select: () => ({ eq: () => ({ maybeSingle: mocks.maybeSingle }) }),
+    select: () => ({ eq: mocks.eq }),
   });
+  mocks.eq.mockResolvedValue({ data: [] });
 });
 
 describe("AuthProvider role mapping", () => {
   it("defaults to student when the user has no user_roles row", async () => {
     mocks.getSession.mockResolvedValue({ data: { session: session("u1") } });
-    mocks.maybeSingle.mockResolvedValue({ data: null });
 
     const { result } = renderAuth();
 
@@ -56,11 +56,31 @@ describe("AuthProvider role mapping", () => {
 
   it("maps a teacher role row through", async () => {
     mocks.getSession.mockResolvedValue({ data: { session: session("u2") } });
-    mocks.maybeSingle.mockResolvedValue({ data: { role: "teacher" } });
+    mocks.eq.mockResolvedValue({ data: [{ role: "teacher" }] });
 
     const { result } = renderAuth();
 
     await waitFor(() => expect(result.current.role).toBe("teacher"));
+  });
+
+  it("prefers teacher over student when a user has both rows", async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: session("u4") } });
+    mocks.eq.mockResolvedValue({ data: [{ role: "student" }, { role: "teacher" }] });
+
+    const { result } = renderAuth();
+
+    await waitFor(() => expect(result.current.role).toBe("teacher"));
+  });
+
+  it("prefers admin over teacher and student", async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: session("u5") } });
+    mocks.eq.mockResolvedValue({
+      data: [{ role: "student" }, { role: "teacher" }, { role: "admin" }],
+    });
+
+    const { result } = renderAuth();
+
+    await waitFor(() => expect(result.current.role).toBe("admin"));
   });
 
   it("leaves role null and user null when there is no session", async () => {
@@ -71,12 +91,12 @@ describe("AuthProvider role mapping", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.role).toBeNull();
     expect(result.current.user).toBeNull();
-    expect(mocks.maybeSingle).not.toHaveBeenCalled();
+    expect(mocks.eq).not.toHaveBeenCalled();
   });
 
   it("defers the role query out of the onAuthStateChange callback", async () => {
     mocks.getSession.mockResolvedValue({ data: { session: null } });
-    mocks.maybeSingle.mockResolvedValue({ data: { role: "admin" } });
+    mocks.eq.mockResolvedValue({ data: [{ role: "admin" }] });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -85,7 +105,7 @@ describe("AuthProvider role mapping", () => {
 
     // The query is queued on a timer, not issued synchronously inside the
     // Supabase subscription handler (which could deadlock).
-    expect(mocks.maybeSingle).not.toHaveBeenCalled();
+    expect(mocks.eq).not.toHaveBeenCalled();
     await waitFor(() => expect(result.current.role).toBe("admin"));
   });
 });

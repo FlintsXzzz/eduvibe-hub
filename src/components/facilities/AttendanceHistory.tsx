@@ -43,9 +43,15 @@ const AttendanceHistory = () => (
         >
           <div className="flex items-center gap-3">
             {r.status === "present" ? (
-              <CheckCircle2 size={16} className="text-emerald" />
+              <>
+                <CheckCircle2 size={16} className="text-emerald" />
+                <span className="sr-only">Present</span>
+              </>
             ) : (
-              <XCircle size={16} className="text-destructive" />
+              <>
+                <XCircle size={16} className="text-destructive" />
+                <span className="sr-only">Absent</span>
+              </>
             )}
             <span className="text-sm font-medium">{r.date}</span>
           </div>
