@@ -63,7 +63,9 @@ throws at load time (a `vite build` still succeeds with missing env vars).
 
 ### Supabase setup
 
-The database schema lives in `supabase/migrations/` (14 migrations). Apply them
+The database schema lives in `supabase/migrations/` (21 migrations, including a
+reconstructed baseline `20260215000000_remote_baseline.sql` that supplies objects
+which originally existed only on the hosted project). Apply them
 with the Supabase CLI (`supabase db reset` for a local stack, or `supabase db push`
 against a linked project) and configure the connection in `supabase/config.toml`.
 Tables include `profiles`, `user_roles`, `market_items`, `transactions`,
