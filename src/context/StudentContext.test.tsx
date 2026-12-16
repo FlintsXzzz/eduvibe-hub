@@ -145,3 +145,21 @@ describe("hydrateProgress", () => {
     expect(result.current.state.xp).toBe(399);
   });
 });
+
+describe("xpForLevel boundaries", () => {
+  it("is exact and strictly increasing across levels", () => {
+    expect(xpForLevel(4)).toBe(800);
+    expect(xpForLevel(10)).toBe(Math.floor(100 * Math.pow(10, 1.5)));
+    for (let l = 1; l < 20; l++) {
+      expect(xpForLevel(l + 1)).toBeGreaterThan(xpForLevel(l));
+    }
+  });
+
+  it("levels up exactly at the threshold at a higher level", () => {
+    const { result } = renderStudent();
+    // Cumulative XP for level 4 = thresholds 2, 3 and 4 exactly.
+    act(() => result.current.hydrateProgress(282 + 519 + xpForLevel(4)));
+    expect(result.current.state.level).toBe(4);
+    expect(result.current.state.xp).toBe(0);
+  });
+});
