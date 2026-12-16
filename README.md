@@ -113,8 +113,19 @@ review document explains how to close them.
 
 ## Testing
 
-`npm test` runs Vitest: 16 tests covering route guards
-(`src/components/routing/RouteGuards.test.tsx`) and the student context / XP
-curve (`src/context/StudentContext.test.tsx`). CI runs on CircleCI
-(`.circleci/config.yml`): a `test-node` job (`npm test`) followed by a
-`build-node` job (`npm run build`).
+`npm test` runs Vitest: 28 tests in 4 files covering route guards
+(`src/components/routing/RouteGuards.test.tsx`), the student context / XP
+curve (`src/context/StudentContext.test.tsx`), auth (`src/hooks/useAuth.test.tsx`),
+and the marketplace section (`src/components/market/MarketplaceSection.test.tsx`).
+CI runs on CircleCI (`.circleci/config.yml`): a `test-node` job (`npm test`)
+followed by a `build-node` job (`npm run build`).
+
+## Contributing
+
+Contributions are welcome — see [`CONTRIBUTING.md`](.github/CONTRIBUTING.md)
+for setup, the "`good first issue`" label in the issue tracker for
+newcomer-sized tasks, and `CODE_OF_CONDUCT.md` for community rules.
+Please run `npm test`, `npm run lint`, and `npm run build` before opening
+a pull request.
+
+Live demo: <https://eduvibe-theta.vercel.app>

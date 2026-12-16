@@ -10,6 +10,23 @@ Thanks for your interest in this project.
 4. Test your change before opening a pull request (see the README for how to run/build it).
 5. Open a pull request against `main` describing what changed and why.
 
+## Where to start (new contributors)
+
+1. Look for issues labeled **`good first issue`** (smallest, newcomer-sized)
+   or **`help wanted`** in the issue tracker.
+2. Comment on the issue to claim it before starting, so two people do not
+   duplicate the same work.
+3. Ask questions on the issue — a clarifying answer there is part of the
+   contribution process, not a failure.
+
+Run these before opening a PR (all must pass on a clean tree):
+
+```sh
+npm test        # Vitest suite — paste the summary line in your PR
+npm run lint    # ESLint
+npm run build   # production build
+```
+
 ## Ground rules
 
 - Keep pull requests small and focused; one concern per PR.
