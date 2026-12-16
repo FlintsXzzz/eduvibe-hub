@@ -2,8 +2,8 @@
 
 A student gamification web app: students earn XP and EduCoins by completing
 quests and lessons, spend coins in a marketplace and on campus facilities, log
-their mood, and teachers review submissions and class mood trends from a
-dashboard.
+their mood and keep daily streaks, and teachers approve quest rewards and watch
+class mood trends from a dashboard.
 
 Built with React 18 + TypeScript + Vite, styled with Tailwind CSS and shadcn/ui
 components, backed by Supabase (Postgres + Auth + Row Level Security).
@@ -63,12 +63,12 @@ throws at load time (a `vite build` still succeeds with missing env vars).
 
 ### Supabase setup
 
-The database schema lives in `supabase/migrations/` (11 migrations). Apply them
+The database schema lives in `supabase/migrations/` (14 migrations). Apply them
 with the Supabase CLI (`supabase db reset` for a local stack, or `supabase db push`
 against a linked project) and configure the connection in `supabase/config.toml`.
 Tables include `profiles`, `user_roles`, `market_items`, `transactions`,
-`quest_submissions`, `mood_logs`, `notifications` and class tables, all guarded
-by RLS policies.
+`quest_submissions`, `mood_logs`, `notifications`, `facility_bookings`,
+`redemptions` and class tables, all guarded by RLS policies.
 
 ## Scripts
 
@@ -96,10 +96,12 @@ session) → `StudentProvider` → `CoinAnimationProvider` → `BrowserRouter`.
 - **Data**: Supabase client in `src/integrations/supabase/client.ts`; server
   state is fetched with React Query. Types in `src/integrations/supabase/types.ts`
   are generated from the database.
-- **Student state caveat**: `src/context/StudentContext.tsx` holds the
-  student's XP, level, EduCoins, mood and transaction history in React state
-  seeded with demo values (`defaultState`). This is client-side demo state, not
-  persisted to the database by the context itself.
+- **Student state**: `src/context/StudentContext.tsx` holds the student's XP,
+  level, EduCoins, mood and transaction history in React state, seeded with
+  demo values (`defaultState`). The home page hydrates XP and level from
+  `profiles.xp`, which is credited server-side by `approve_quest_submission`;
+  the wallet reads `profiles.balance`. The context's own coin actions remain
+  client-side demo behavior.
 
 ## Security
 
@@ -113,12 +115,22 @@ review document explains how to close them.
 
 ## Testing
 
-`npm test` runs Vitest: 28 tests in 4 files covering route guards
-(`src/components/routing/RouteGuards.test.tsx`), the student context / XP
-curve (`src/context/StudentContext.test.tsx`), auth (`src/hooks/useAuth.test.tsx`),
-and the marketplace section (`src/components/market/MarketplaceSection.test.tsx`).
+`npm test` runs Vitest: 62 tests in 10 files covering route guards
+(`src/components/routing/RouteGuards.test.tsx`), the student context / XP curve
+(`src/context/StudentContext.test.tsx`), auth (`src/hooks/useAuth.test.tsx`),
+marketplace and cafeteria (`MarketplaceSection.test.tsx`,
+`CafeteriaSection.test.tsx`), facility booking, the mood check-in / mood
+history / streak cards, and the teacher dashboard.
 CI runs on CircleCI (`.circleci/config.yml`): a `test-node` job (`npm test`)
 followed by a `build-node` job (`npm run build`).
+
+## Project docs
+
+- [`docs/OSS-LANDSCAPE.md`](docs/OSS-LANDSCAPE.md) - verified open-source projects to benchmark and borrow from
+- [`docs/PROPRIETARY-LANDSCAPE.md`](docs/PROPRIETARY-LANDSCAPE.md) - commercial counterparts, pricing and lessons
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) - what is shipped, next and later
+- [`docs/CONTRIBUTION-TARGETS.md`](docs/CONTRIBUTION-TARGETS.md) - matching issues and PRs in other OSS repos
+- [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md) - Supabase types vs migrations review
 
 ## Contributing
 
