@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Test runner artifacts
+.vitest
+
 # Environment variables (never commit — these are inlined into the client bundle)
 .env
 .env.*
