@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
@@ -18,104 +18,105 @@ export type Database = {
         Row: {
           changed_at: string
           changed_by: string | null
-          id: number
+          id: string
           new_data: Json | null
           old_data: Json | null
-          operation: string
+          operation: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
-          id?: number
+          id?: string
           new_data?: Json | null
           old_data?: Json | null
-          operation: string
+          operation?: string | null
           user_id?: string | null
         }
         Update: {
           changed_at?: string
           changed_by?: string | null
-          id?: number
+          id?: string
           new_data?: Json | null
           old_data?: Json | null
-          operation?: string
+          operation?: string | null
           user_id?: string | null
         }
         Relationships: []
       }
-      debug_auth_uid: {
+      facility_bookings: {
         Row: {
-          auth_uid: string | null
-          captured_at: string
-          client_ip: string | null
-          id: number
-          note: string | null
-          object_table: string
-          operation: string
+          booking_date: string
+          created_at: string
+          facility_id: string
+          id: string
+          time_slot: string
+          user_id: string
         }
+        ComputedFields: never
         Insert: {
-          auth_uid?: string | null
-          captured_at?: string
-          client_ip?: string | null
-          id?: number
-          note?: string | null
-          object_table: string
-          operation: string
+          booking_date?: string
+          created_at?: string
+          facility_id: string
+          id?: string
+          time_slot: string
+          user_id: string
         }
         Update: {
-          auth_uid?: string | null
-          captured_at?: string
-          client_ip?: string | null
-          id?: number
-          note?: string | null
-          object_table?: string
-          operation?: string
+          booking_date?: string
+          created_at?: string
+          facility_id?: string
+          id?: string
+          time_slot?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "facility_bookings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       "kelas X": {
         Row: {
-          "Nama Lengkap": string
-          NIS: string
+          id: string
         }
+        ComputedFields: never
         Insert: {
-          "Nama Lengkap"?: string
-          NIS?: string
+          id?: string
         }
         Update: {
-          "Nama Lengkap"?: string
-          NIS?: string
+          id?: string
         }
         Relationships: []
       }
       "kelas XI": {
         Row: {
-          "Nama Lengkap": string
-          NIS: string
+          id: string
         }
+        ComputedFields: never
         Insert: {
-          "Nama Lengkap": string
-          NIS: string
+          id?: string
         }
         Update: {
-          "Nama Lengkap"?: string
-          NIS?: string
+          id?: string
         }
         Relationships: []
       }
       "kelas XII": {
         Row: {
-          "Nama Lengkap": string
-          NIS: string
+          id: string
         }
+        ComputedFields: never
         Insert: {
-          "Nama Lengkap": string
-          NIS: string
+          id?: string
         }
         Update: {
-          "Nama Lengkap"?: string
-          NIS?: string
+          id?: string
         }
         Relationships: []
       }
@@ -133,6 +134,7 @@ export type Database = {
           stock: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -176,6 +178,7 @@ export type Database = {
           mood: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -208,6 +211,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -242,24 +246,28 @@ export type Database = {
           balance: number
           created_at: string
           id: string
-          name: string | null
+          name: string
           teacher_id: string | null
+          xp: number
         }
+        ComputedFields: never
         Insert: {
           avatar_initials?: string
           balance?: number
           created_at?: string
           id: string
-          name?: string | null
+          name?: string
           teacher_id?: string | null
+          xp?: number
         }
         Update: {
           avatar_initials?: string
           balance?: number
           created_at?: string
           id?: string
-          name?: string | null
+          name?: string
           teacher_id?: string | null
+          xp?: number
         }
         Relationships: [
           {
@@ -283,6 +291,7 @@ export type Database = {
           submitted_at: string
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -322,6 +331,75 @@ export type Database = {
           },
         ]
       }
+      redemptions: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          item_id: string
+          pickup_note: string | null
+          quantity: number
+          seller_id: string
+          status: string
+          transaction_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          item_id: string
+          pickup_note?: string | null
+          quantity?: number
+          seller_id: string
+          status?: string
+          transaction_id: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          pickup_note?: string | null
+          quantity?: number
+          seller_id?: string
+          status?: string
+          transaction_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "redemptions_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redemptions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "market_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redemptions_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redemptions_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: true
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount: number
@@ -333,6 +411,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           buyer_id: string
@@ -383,6 +462,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -405,10 +485,21 @@ export type Database = {
           max_mood_score: number | null
           min_mood_score: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
+      approve_quest_submission: {
+        Args: { _submission_id: string }
+        Returns: {
+          coins_granted: number
+          new_balance: number
+          new_xp: number
+          submission_id: string
+          xp_granted: number
+        }[]
+      }
       buy_item: {
         Args: { _buyer_id: string; _item_id: string; _quantity?: number }
         Returns: {
@@ -417,18 +508,25 @@ export type Database = {
           transaction_id: string
         }[]
       }
-      debug_capture_auth_uid: {
-        Args: { p_note?: string; p_operation: string; p_table: string }
-        Returns: boolean
+      check_in_mood: {
+        Args: { _mood: string }
+        Returns: {
+          inserted: boolean
+          mood: string
+        }[]
       }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
-      mood_score: { Args: { m: string }; Returns: number }
-      set_profile_balance: {
-        Args: { p_new_balance: number; p_user_id: string }
-        Returns: undefined
+      mood_score: { Args: { _mood: string }; Returns: number }
+      refund_redemption: {
+        Args: { _redemption_id: string }
+        Returns: {
+          buyer_balance: number
+          redemption_id: string
+          refunded_amount: number
+        }[]
       }
     }
     Enums: {
