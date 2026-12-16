@@ -8,4 +8,6 @@ FROM (VALUES
   ('Fruit Bowl', 'Fresh seasonal fruits', 6, 50, 'ddf60ab3-d073-42c1-9a4d-65d364d28fc4'::uuid),
   ('Pasta', 'Creamy pasta dish', 15, 50, 'ddf60ab3-d073-42c1-9a4d-65d364d28fc4'::uuid)
 ) AS v(title, description, price, stock, seller_id)
-WHERE NOT EXISTS (SELECT 1 FROM public.market_items WHERE market_items.title = v.title AND market_items.category = 'Snack');
+-- A fresh replay has no profiles yet: skip the seed instead of failing the FK.
+WHERE EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = v.seller_id)
+  AND NOT EXISTS (SELECT 1 FROM public.market_items WHERE market_items.title = v.title AND market_items.category = 'Snack');

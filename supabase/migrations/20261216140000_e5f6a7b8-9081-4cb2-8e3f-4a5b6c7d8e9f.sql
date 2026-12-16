@@ -145,6 +145,12 @@ $$;
 -- must read it with service_role from a trusted server context, or via a
 -- future SECURITY DEFINER RPC if browser access is required again.
 -- ----------------------------------------------------------------------------
-ALTER TABLE public.auth_users_audit ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON public.auth_users_audit FROM anon, authenticated;
+-- Guarded: a fresh project may not have this table at all (it was created
+-- outside the migration history), in which case there is nothing to lock down.
+DO $$
+BEGIN
+  IF to_regclass('public.auth_users_audit') IS NOT NULL THEN
+    EXECUTE 'ALTER TABLE public.auth_users_audit ENABLE ROW LEVEL SECURITY';
+    EXECUTE 'REVOKE ALL ON public.auth_users_audit FROM anon, authenticated';
+  END IF;
+END $$;
