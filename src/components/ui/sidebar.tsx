@@ -224,6 +224,7 @@ const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.C
       <Button
         ref={ref}
         data-sidebar="trigger"
+        aria-label="Toggle Sidebar"
         variant="ghost"
         size="icon"
         className={cn("h-7 w-7", className)}
@@ -234,7 +235,6 @@ const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.C
         {...props}
       >
         <PanelLeft />
-        <span className="sr-only">Toggle Sidebar</span>
       </Button>
     );
   },
