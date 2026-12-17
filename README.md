@@ -1,5 +1,8 @@
 # EduVibe Hub
 
+[![Live demo](https://img.shields.io/badge/demo-eduvibe--hub.vercel.app-000?logo=vercel)](https://eduvibe-hub.vercel.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A student gamification web app: students earn XP and EduCoins by completing
 quests and lessons, spend coins in a marketplace and on campus facilities, log
 their mood and keep daily streaks, and teachers approve quest rewards and watch
@@ -142,4 +145,4 @@ newcomer-sized tasks, and `CODE_OF_CONDUCT.md` for community rules.
 Please run `npm test`, `npm run lint`, and `npm run build` before opening
 a pull request.
 
-Live demo: <https://eduvibe-theta.vercel.app>
+Live demo: <https://eduvibe-hub.vercel.app>
