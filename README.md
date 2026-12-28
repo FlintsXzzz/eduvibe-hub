@@ -1,5 +1,7 @@
 # EduVibe Hub
 
+[Bahasa Indonesia](README.id.md)
+
 [![Live demo](https://img.shields.io/badge/demo-eduvibe--hub.vercel.app-000?logo=vercel)](https://eduvibe-hub.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
