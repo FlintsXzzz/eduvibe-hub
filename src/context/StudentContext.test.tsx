@@ -42,6 +42,14 @@ describe("StudentProvider", () => {
     expect(result.current.state.xp).toBe(50);
   });
 
+  it("lands on zero XP after crossing multiple exact thresholds", () => {
+    const { result } = renderStudent();
+    const award = xpForLevel(4) + xpForLevel(5) - result.current.state.xp;
+    act(() => result.current.addXP(award));
+    expect(result.current.state.level).toBe(5);
+    expect(result.current.state.xp).toBe(0);
+  });
+
   it("keeps the level when XP stays below the next threshold", () => {
     const { result } = renderStudent();
     act(() => result.current.addXP(10));
